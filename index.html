@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Fidzz download - fetch media from a link or search and play.">
+<title>Fidzz download</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f3ef;--card:#ffffff;--ink:#0a0a0a;--muted:#4d4d4d;--line:#0a0a0a;
+  --inv:#0a0a0a;--inv-ink:#ffffff;--soft:#8c8c8c;--dot:rgba(0,0,0,.13);
+  --font:"Space Grotesk",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0b0b0b;--card:#161616;--ink:#f5f5f5;--muted:#bcbcbc;--line:#f5f5f5;
+  --inv:#f5f5f5;--inv-ink:#0a0a0a;--soft:#6f6f6f;--dot:rgba(255,255,255,.11);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);font-size:16px;line-height:1.5;color:var(--ink);min-height:100vh;
+  background:var(--bg) radial-gradient(var(--dot) 1.4px,transparent 1.4px) 0 0/18px 18px;
+  transition:background-color .3s,color .3s;overflow-x:hidden;
+}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 16px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.brand-box{width:44px;height:44px;display:grid;place-items:center;background:var(--inv);color:var(--inv-ink);border:3px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--soft)}
+
+.marquee{border-block:3px solid var(--line);background:var(--inv);color:var(--inv-ink);overflow:hidden;white-space:nowrap;font:700 13px var(--mono);padding:8px 0}
+.marquee div{display:inline-block;animation:slide 22s linear infinite}
+.marquee span{padding-right:28px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+h1{font-size:clamp(36px,10vw,64px);line-height:1;letter-spacing:-.03em;margin:30px 0 10px}
+h1 em{font-style:normal;background:var(--inv);color:var(--inv-ink);padding:0 10px;display:inline-block;transform:rotate(-2deg)}
+.lead{color:var(--muted);margin-bottom:24px;max-width:46ch}
+
+.label{font:700 12px var(--mono);margin:0 0 10px;display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px}
+@media(min-width:560px){.grid.links{grid-template-columns:repeat(4,1fr)}}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 16px;
+  border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+  font:700 15px var(--font);text-decoration:none;text-align:center;cursor:pointer;
+  box-shadow:4px 4px 0 var(--line);
+  transition:transform .15s ease,box-shadow .15s ease,background-color .2s,color .2s;
+}
+@media(hover:hover){.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}.btn:hover svg.i{animation:wiggle .45s ease}}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
+.btn.solid{background:var(--inv);color:var(--inv-ink);box-shadow:4px 4px 0 var(--soft)}
+.btn.square{width:50px;padding:0;flex:none}
+.btn.tab{justify-content:flex-start;padding:8px 12px;text-align:left}
+.btn.tab[aria-pressed="true"]{background:var(--inv);color:var(--inv-ink);box-shadow:4px 4px 0 var(--soft)}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+@keyframes wiggle{30%{transform:rotate(-14deg)}65%{transform:rotate(10deg)}}
+
+.panel,.card{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:16px}
+.field{display:flex;gap:10px;margin-bottom:14px}
+input{
+  flex:1;min-width:0;min-height:50px;padding:0 14px;font:400 16px var(--mono);
+  color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:12px;
+}
+input::placeholder{color:var(--muted)}
+#go{width:100%}
+#hint{font-size:14px;color:var(--muted);margin-top:12px}
+#hint.error{color:var(--ink);font-weight:700}
+
+#out{margin:30px 0 10px;display:grid;gap:24px}
+.card{animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.97)}}
+.media{display:block;width:100%;max-height:460px;object-fit:contain;background:var(--bg);border:3px solid var(--line);border-radius:12px;margin-bottom:14px}
+.card h2{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-weight:700;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:3px 10px;font:400 12px var(--mono);overflow-wrap:anywhere}
+audio{width:100%;margin-top:16px}
+.actions{display:grid;gap:14px;margin-top:18px}
+.row{display:flex;gap:12px}
+.row .btn:first-child{flex:1;min-width:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:16px}
+.gallery figure{display:grid;gap:10px;align-content:start}
+.gallery img,.gallery .ph{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--line);border-radius:12px}
+.ph{display:grid;place-items:center;background:var(--bg)}
+.ph svg.i{width:48px;height:48px}
+.ph.media{height:150px}
+
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:7px;height:48px;margin:6px 0 14px}
+.bars i{width:11px;height:100%;background:var(--ink);border-radius:3px;transform-origin:bottom;animation:bounce .8s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-delay:.1s}.bars i:nth-child(3){animation-delay:.2s}.bars i:nth-child(4){animation-delay:.3s}.bars i:nth-child(5){animation-delay:.4s}
+@keyframes bounce{from{transform:scaleY(.2)}}
+.center{text-align:center}
+.center .btn{margin-top:14px}
+.alert-title{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:8px}
+
+details{margin-top:18px}
+summary{cursor:pointer;font:700 12px var(--mono);min-height:32px;display:flex;align-items:center}
+pre{max-height:260px;overflow:auto;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px;font:400 11px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+
+footer{padding-top:26px;padding-bottom:36px;font-size:13px;color:var(--muted);text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,150px);visibility:hidden;background:var(--inv);color:var(--inv-ink);border:3px solid var(--line);border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:4px 4px 0 var(--soft);transition:.3s;width:max-content;max-width:90vw;text-align:center;z-index:9}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 11l6-4v10l-6-4"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.500" r="3.500"/></symbol>
+  <symbol id="scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.500 8L20 18M8.500 16L20 6"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M8 3h8l-1 6 3 5H6l3-5zM12 14v7"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/></symbol>
+  <symbol id="headphones" viewBox="0 0 24 24"><path d="M4 18v-6a8 8 0 0 1 16 0v6"/><rect x="4" y="14" width="4" height="7" rx="1"/><rect x="16" y="14" width="4" height="7" rx="1"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 5h6l2 3h10v11H3z"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.500l6 3.500-6 3.500z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="clipboard" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4"/><rect x="9" y="2" width="6" height="4" rx="1"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.010"/></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6.500M20 4v7h-7"/></symbol>
+</svg>
+
+<header class="wrap">
+  <div class="brand"><span class="brand-box"><svg class="i"><use href="#download"/></svg></span>Fidzz download</div>
+  <button class="btn square" id="theme" type="button" aria-label="Switch theme"><svg class="i"><use href="#moon"/></svg></button>
+</header>
+
+<div class="marquee" aria-hidden="true"><div id="marquee"></div></div>
+
+<main class="wrap">
+  <h1>Paste it.<br><em>Grab it.</em></h1>
+  <p class="lead">Pick a source, drop a link or type a song name, and get your file.</p>
+
+  <span class="label">DOWNLOAD BY LINK</span>
+  <div class="grid links" id="linkTabs"></div>
+  <span class="label">SEARCH &amp; PLAY</span>
+  <div class="grid" id="playTabs"></div>
+
+  <form class="panel" id="form" novalidate>
+    <label class="label" for="input" id="inputLabel">Link</label>
+    <div class="field">
+      <input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn square" id="paste" type="button" aria-label="Paste from clipboard"><svg class="i"><use href="#clipboard"/></svg></button>
+    </div>
+    <button class="btn solid" id="go" type="submit"></button>
+    <p id="hint" aria-live="polite"></p>
+  </form>
+
+  <section id="out" aria-live="polite"></section>
+</main>
+
+<footer class="wrap">Fidzz download &middot; Only download content you own or have permission to use.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* ================= CONFIG ================= */
+const API = "https://api.nexadev.my.id/api";
+const TIMEOUT_MS = 45000;
+
+/* CORS: the API is called directly first. Proxies are used only if that fails.
+   Public proxies can see your requests and may be rate limited.
+   Replace them with your own proxy for a production site. */
+const ROUTES = [
+  { name: "direct",  wrap: u => u },
+  { name: "proxy 1", wrap: u => "https://corsproxy.io/?url=" + encodeURIComponent(u) },
+  { name: "proxy 2", wrap: u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u) },
+  { name: "proxy 3", wrap: u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u) }
+];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const safe = u => (typeof u === "string" && /^https?:\/\//i.test(u)) ? u : "";
+const file = (label, url, icon = "download", extra = {}) => ({ label, url: safe(url), icon, ...extra });
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null) continue;
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  node.append(...kids.filter(Boolean));
+  return node;
+}
+
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const use = document.createElementNS(ns, "use");
+  svg.setAttribute("class", "i");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#" + name);
+  svg.append(use);
+  return svg;
+}
+
+let toastTimer;
+function toast(message) {
+  const t = $("#toast");
+  t.textContent = message;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ================= JSON CONVERTERS ================= */
+function parseTikTok(j) {
+  return {
+    title: j.title || "TikTok video",
+    thumb: j.thumbnail,
+    files: (j.download_links || []).map(x =>
+      file(x.type || "Download", x.url, /mp3|audio/i.test(x.type) ? "music" : "video"))
+  };
+}
+
+function parseInstagram(j) {
+  const media = j.media || {};
+  const all = ["video", "image", "audio", "other"]
+    .flatMap(kind => (media[kind] || []).map(x => ({ ...x, kind })))
+    .filter(x => safe(x.url));
+  const isThumb = x => /\/thumb\?/.test(x.url);
+  const thumbs = all.filter(isThumb);
+
+  let items = all.filter(x => !isThumb(x));
+  if (!items.length) items = all;
+  if (!items.length) items = (j.links || []).filter(u => safe(u) && !/\/thumb\?/.test(u)).map(url => ({ url, kind: "other" }));
+  items = [...new Map(items.map(x => [x.url, x])).values()];
+
+  const preview = x => (thumbs.find(t => t.source && t.source === x.source) || {}).url || (x.kind === "image" ? x.url : "");
+  const names = { video: "video", image: "photo", audio: "audio", other: "file" };
+  const icons = { video: "video", image: "camera", audio: "music", other: "download" };
+  const files = items.map((x, n) => file(
+    "Download " + names[x.kind] + (items.length > 1 ? " " + (n + 1) : ""),
+    x.url, icons[x.kind], { thumb: preview(x) }));
+
+  return {
+    title: (j.meta && j.meta.caption) || "Instagram post",
+    thumb: files.length === 1 ? files[0].thumb || (thumbs[0] || {}).url : "",
+    gallery: files.length > 1,
+    files
+  };
+}
+
+function parseCapCut(j) {
+  const url = j.data && j.data.url;
+  return {
+    title: (j.caption || "").trim() || "CapCut video",
+    video: url,
+    files: [file("Download video", url, "video")]
+  };
+}
+
+function parseSpotify(j) {
+  const d = j.data || {};
+  return {
+    title: d.title, subtitle: d.artist, thumb: d.thumbnail,
+    meta: [["Duration", d.duration]],
+    audio: d.preview, audioNote: "Preview",
+    files: [file("Download MP3", d.url, "music")]
+  };
+}
+
+function parseApple(j) {
+  const d = j.data || {}, a = d.audio || {};
+  return {
+    title: d.title, thumb: d.thumbnail,
+    meta: [["Album", d.album], ["Released", d.published], ["Size", a.size], ["File", a.filename]],
+    audio: d.preview, audioNote: "Preview",
+    files: [file("Download MP3", a.url, "music"), file("Open source", d.source, "external")]
+  };
+}
+
+function parseMediaFire(j) {
+  const d = j.data || {};
+  return {
+    title: d.title, icon: "folder",
+    meta: [["Size", d.size], ["Type", d.mime], ["Extension", d.extension]],
+    files: [file("Download file", d.url)]
+  };
+}
+
+function parsePinterest(j) {
+  const list = [].concat(j.data || []).filter(x => x && safe(x.url));
+  const isVideo = u => /\.(mp4|webm)(\?|$)/i.test(u);
+  const files = list.map((x, n) => file(
+    "Download " + (isVideo(x.url) ? "video" : "image") + (list.length > 1 ? " " + (n + 1) : ""),
+    x.url, isVideo(x.url) ? "video" : "download", { thumb: isVideo(x.url) ? "" : x.url }));
+  const first = list[0] || {};
+  return {
+    title: "Pinterest media",
+    thumb: list.length === 1 && !isVideo(first.url) ? first.url : "",
+    video: list.length === 1 && isVideo(first.url) ? first.url : "",
+    meta: list.length === 1 && first.width ? [["Size", first.width + " x " + first.height]] : [],
+    gallery: list.length > 1,
+    files
+  };
+}
+
+/* Flexible converter for spotifyplay and ytplay */
+function parseSearch(j) {
+  const root = j.data || j.result || j.results || j;
+  if (Array.isArray(root)) return root.slice(0, 10).map(readItem);
+  return readItem(root);
+}
+
+function readItem(root) {
+  const found = [];
+  (function walk(value, path) {
+    if (value && typeof value === "object") {
+      Object.entries(value).forEach(([k, v]) => walk(v, path.concat(k)));
+    } else if (value !== null && value !== "" && typeof value !== "boolean") {
+      found.push({ key: path[path.length - 1] || "", path: path.join("."), value });
+    }
+  })(root, []);
+
+  const list = found.filter(f => !["author", "creator", "status", "ok", "code"].includes(f.path) || (f.path === "author" && !/nexadev/i.test(f.value)));
+  const byKey = re => (list.find(f => re.test(f.key)) || {}).value;
+  const urls = list.filter(f => safe(f.value));
+  const isImage = f => /thumb|cover|image|artwork|poster|avatar/i.test(f.path) || /\.(jpe?g|png|webp)(\?|$)/i.test(f.value);
+  const isPage = f => /youtube\.com\/(watch|shorts|channel|c\/|@)|youtu\.be\/|open\.spotify\.com|music\.apple\.com/i.test(f.value);
+
+  const thumb = urls.find(f => /thumb|cover|artwork/i.test(f.path)) || urls.find(f => isImage(f) && !/avatar/i.test(f.path));
+  const preview = urls.find(f => /preview/i.test(f.path) && !isImage(f) && !isPage(f));
+  const media = urls.filter(f => f !== preview && !isImage(f) && !isPage(f));
+  const kindOf = f => /mp4|video/i.test(f.path) ? "video" : /mp3|m4a|audio|music/i.test(f.path) ? "audio" : "file";
+  const counts = {};
+  const files = media.map(f => {
+    const kind = kindOf(f);
+    counts[kind] = (counts[kind] || 0) + 1;
+    const name = kind === "file" ? "Download" : "Download " + kind;
+    return file(name + (counts[kind] > 1 ? " " + counts[kind] : ""), f.value,
+      kind === "video" ? "video" : kind === "audio" ? "music" : "download");
+  });
+  const page = urls.find(isPage);
+  if (page) files.push(file("Open source", page.value, "external"));
+
+  let duration = byKey(/^timestamp$/i) || byKey(/^duration/i);
+  if (typeof duration === "number") {
+    const s = Math.round(duration > 36000 ? duration / 1000 : duration);
+    duration = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  const artist = list.find(f => /(^|\.)(artists?|channel|uploader|singer|author)(\.\d+)?(\.name)?$/i.test(f.path) && !safe(f.value));
+  const playable = media.find(f => kindOf(f) === "audio") || media.find(f => kindOf(f) === "file");
+
+  return {
+    title: byKey(/^(title|judul)$/i) || byKey(/^name$/i) || "Result",
+    subtitle: artist && artist.value,
+    thumb: thumb && thumb.value,
+    meta: [["Duration", duration], ["Views", byKey(/^views?$/i)], ["Published", byKey(/^(published|ago|release_?date)$/i)]],
+    audio: (playable || preview || {}).value,
+    audioNote: playable ? "" : "Preview",
+    files
+  };
+}
+
+/* ================= SERVICES ================= */
+const SERVICES = [
+  { id: "tiktok",     name: "TikTok",      icon: "video",    path: "/snaptik/",  host: /(^|\.)tiktok\.com$/i, sample: "https://vt.tiktok.com/...", parse: parseTikTok },
+  { id: "instagram",  name: "Instagram",   icon: "camera",   path: "/sanapsave", host: /(^|\.)(instagram\.com|instagr\.am)$/i, sample: "https://www.instagram.com/p/...", parse: parseInstagram },
+  { id: "capcut",     name: "CapCut",      icon: "scissors", path: "/capcut",    host: /(^|\.)capcut\.(com|net)$/i, sample: "https://www.capcut.com/tv2/...", parse: parseCapCut },
+  { id: "pinterest",  name: "Pinterest",   icon: "pin",      path: "/pin",       host: /(^|\.)(pin\.it|pinterest\.[a-z.]+)$/i, sample: "https://pin.it/...", parse: parsePinterest },
+  { id: "spotify",    name: "Spotify",     icon: "disc",     path: "/spotify",   host: /(^|\.)(spotify\.com|spotify\.link)$/i, sample: "https://open.spotify.com/track/...", parse: parseSpotify },
+  /* v2: change "path" here if your v2 endpoint is different */
+  { id: "spotify2",   name: "Spotify v2",  icon: "wave",     path: "/spotify",   host: /(^|\.)(spotify\.com|spotify\.link)$/i, sample: "https://open.spotify.com/track/...", parse: parseSpotify },
+  { id: "apple",      name: "Apple Music", icon: "music",    path: "/applemusic",host: /(^|\.)music\.apple\.com$/i, sample: "https://music.apple.com/us/song/...", parse: parseApple },
+  { id: "mediafire",  name: "MediaFire",   icon: "folder",   path: "/mediafire", host: /(^|\.)mediafire\.com$/i, sample: "https://www.mediafire.com/file/...", parse: parseMediaFire },
+  { id: "spotifyplay",name: "Spotify play",icon: "headphones", path: "/spotifyplay", search: true, sample: "karna kamu", parse: parseSearch },
+  { id: "ytplay",     name: "YouTube play",icon: "play",     path: "/ytplay",    search: true, sample: "alone", parse: parseSearch }
+];
+
+let current = SERVICES[0];
+let controller = null;
+const input = $("#input"), hint = $("#hint"), out = $("#out");
+
+/* ================= UI ================= */
+function selectService(service, keepValue) {
+  if (controller) controller.abort();
+  controller = null;
+  current = service;
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === service.id)));
+  $("#inputLabel").textContent = service.search ? service.name.toUpperCase() + " - SONG NAME" : service.name.toUpperCase() + " LINK";
+  input.placeholder = service.sample;
+  input.inputMode = service.search ? "search" : "url";
+  if (!keepValue) input.value = "";
+  $("#go").replaceChildren(icon(service.search ? "search" : "download"), service.search ? "Search & play" : "Get download");
+  setHint("");
+  out.replaceChildren();
+}
+
+function setHint(text, isError) {
+  hint.textContent = text;
+  hint.className = isError ? "error" : "";
+}
+
+const firstLink = text => (text.match(/https?:\/\/\S+/i) || [""])[0];
+const hostOf = link => { try { return new URL(link).hostname; } catch (e) { return ""; } };
+
+function autoDetect() {
+  const host = hostOf(firstLink(input.value));
+  if (!host || (current.host && current.host.test(host))) return;
+  const match = SERVICES.find(s => s.host && s.host.test(host));
+  if (match) {
+    selectService(match, true);
+    toast("Switched to " + match.name);
+  }
+}
+
+SERVICES.forEach(s => {
+  const button = el("button", { class: "btn tab", type: "button", "data-id": s.id, onclick: () => selectService(s) }, icon(s.icon), s.name);
+  $(s.search ? "#playTabs" : "#linkTabs").append(button);
+});
+
+const marqueeText = SERVICES.map(s => s.name.toUpperCase()).join("  +  ") + "  +";
+$("#marquee").append(el("span", {}, marqueeText), el("span", {}, marqueeText));
+
+/* ================= FETCH (CORS SAFE) ================= */
+async function fetchJSON(url, signal) {
+  for (const route of ROUTES) {
+    const attempt = new AbortController();
+    const cancel = () => attempt.abort();
+    signal.addEventListener("abort", cancel);
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; attempt.abort(); }, TIMEOUT_MS);
+    try {
+      const res = await fetch(route.wrap(url), { signal: attempt.signal, headers: { Accept: "application/json" } });
+      const json = JSON.parse(await res.text());
+      const fromApi = json && (typeof json.status === "boolean" || typeof json.ok === "boolean" || /nexadev/i.test(json.author || ""));
+      if (res.ok || fromApi) return { json, route: route.name };
+    } catch (error) {
+      if (signal.aborted) throw error;
+      if (timedOut) throw new Error("The server took too long to answer. Try again.");
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+    }
+  }
+  throw new Error("Could not reach the API. It may be down, or the request was blocked (CORS).");
+}
+
+/* ================= RENDER ================= */
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast("Link copied"); }
+  catch (e) { prompt("Copy this link:", text); }
+}
+
+function linkButton(f, primary) {
+  return el("a", { class: "btn" + (primary ? " solid" : ""), href: f.url, target: "_blank", rel: "noopener noreferrer", download: "" },
+    icon(f.icon), f.label);
+}
+
+const fileRow = (f, primary) => el("div", { class: "row" },
+  linkButton(f, primary),
+  el("button", { class: "btn square", type: "button", "aria-label": "Copy link: " + f.label, onclick: () => copy(f.url) }, icon("copy")));
+
+const placeholder = (name, cls) => el("div", { class: "ph " + cls }, icon(name));
+
+function image(src, cls, iconName) {
+  const img = el("img", { class: cls, src, alt: "Preview", loading: "lazy", referrerpolicy: "no-referrer" });
+  img.addEventListener("error", () => img.replaceWith(placeholder(iconName, cls)));
+  return img;
+}
+
+function resultCard(data) {
+  const files = data.files.filter(f => f.url);
+  const card = el("article", { class: "card" });
+
+  if (safe(data.video)) {
+    const video = el("video", { class: "media", src: data.video, controls: "", playsinline: "", preload: "metadata" });
+    video.addEventListener("error", () => video.remove());
+    card.append(video);
+  } else if (safe(data.thumb)) {
+    card.append(image(data.thumb, "media", data.icon || current.icon));
+  } else if (!data.gallery) {
+    card.append(placeholder(data.icon || current.icon, "media"));
+  }
+
+  card.append(el("h2", {}, String(data.title || current.name)));
+  if (data.subtitle) card.append(el("p", { class: "sub" }, String(data.subtitle)));
+
+  const chips = (data.meta || []).filter(([, v]) => v !== undefined && v !== null && v !== "");
+  if (chips.length) card.append(el("div", { class: "chips" }, ...chips.map(([k, v]) => el("span", { class: "chip" }, k + ": " + v))));
+
+  if (safe(data.audio)) {
+    const audio = el("audio", { controls: "", preload: "none", src: data.audio, "aria-label": data.audioNote || "Player" });
+    const note = data.audioNote ? el("span", { class: "chip" }, "Player: preview clip") : null;
+    audio.addEventListener("error", () => { audio.remove(); if (note) note.remove(); });
+    card.append(audio);
+    if (note) card.append(note);
+  }
+
+  if (data.gallery) {
+    card.append(el("div", { class: "gallery" }, ...files.map(f => el("figure", {},
+      f.thumb ? image(f.thumb, "", f.icon) : placeholder(f.icon, ""),
+      linkButton({ ...f, label: f.label.replace("Download ", "") }, true)))));
+  } else {
+    card.append(el("div", { class: "actions" }, ...files.map((f, n) => fileRow(f, n === 0 && f.icon !== "external"))));
+  }
+  if (!files.length) card.append(el("p", { class: "sub" }, "No download link was found in the response."));
+  return card;
+}
+
+const rawBlock = json => el("details", {},
+  el("summary", {}, "SHOW RAW JSON"),
+  el("pre", {}, JSON.stringify(json, null, 2)));
+
+function showLoading() {
+  out.replaceChildren(el("div", { class: "card center" },
+    el("div", { class: "bars", "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("i"), el("i")),
+    el("strong", {}, "Fetching from " + current.name + "..."),
+    el("br"),
+    el("button", { class: "btn", type: "button", onclick: () => { controller.abort(); out.replaceChildren(); } }, icon("x"), "Cancel")));
+}
+
+function showError(message, json) {
+  out.replaceChildren(el("div", { class: "card", role: "alert" },
+    el("h2", { class: "alert-title" }, icon("alert"), "That didn't work"),
+    el("p", {}, message),
+    el("div", { class: "actions" }, el("button", { class: "btn solid", type: "button", onclick: run }, icon("retry"), "Try again")),
+    json ? rawBlock(json) : null));
+}
+
+/* ================= RUN ================= */
+async function run() {
+  const service = current;
+  let value = input.value.trim();
+
+  if (!value) return setHint(service.search ? "Type a song name first." : "Paste a link first.", true);
+  if (!service.search) {
+    value = firstLink(value);
+    if (!service.host.test(hostOf(value))) return setHint("That doesn't look like a " + service.name.replace(" v2", "") + " link.", true);
+    input.value = value;
+  }
+  setHint("");
+  input.blur();
+
+  if (controller) controller.abort();
+  const mine = controller = new AbortController();
+  showLoading();
+
+  const url = API + service.path + "?" + (service.search ? "q" : "url") + "=" + encodeURIComponent(value);
+  let json;
+  try {
+    const response = await fetchJSON(url, mine.signal);
+    if (mine.signal.aborted) return;
+    json = response.json;
+    if (json.status === false || json.ok === false) {
+      return showError(String(json.message || json.msg || json.error || "The API could not process this request."), json);
+    }
+    const results = [].concat(service.parse(json));
+    if (!results.some(r => r.files.some(f => f.url) || safe(r.audio))) {
+      return showError("No downloadable file was found in the response.", json);
+    }
+    const cards = results.map(resultCard);
+    cards[cards.length - 1].append(rawBlock(json));
+    out.replaceChildren(...cards);
+    setHint("Done (" + response.route + "). Download links expire, so save the file now.");
+    cards[0].scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    if (mine.signal.aborted) return;
+    showError(error.message || "Something went wrong.", json);
+  }
+}
+
+$("#form").addEventListener("submit", e => { e.preventDefault(); run(); });
+input.addEventListener("input", autoDetect);
+
+$("#paste").addEventListener("click", async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text) return toast("Clipboard is empty");
+    input.value = text.trim();
+    autoDetect();
+  } catch (e) {
+    input.focus();
+    toast("Long press the field to paste");
+  }
+});
+
+/* ================= THEME ================= */
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("#theme").replaceChildren(icon(theme === "dark" ? "sun" : "moon"));
+  $("#theme").setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+let saved = null;
+try { saved = localStorage.getItem("fidzz-theme"); } catch (e) {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#theme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(next);
+  try { localStorage.setItem("fidzz-theme", next); } catch (e) {}
+});
+
+selectService(current);
+</script>
+</body>
+</html>
